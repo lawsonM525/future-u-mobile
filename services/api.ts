@@ -30,13 +30,36 @@ class ApiService {
         },
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const hasJson = contentType.includes('application/json');
+      const isNoContent = response.status === 204;
+      let data: any = null;
 
-      if (!response.ok) {
-        return { success: false, error: data.error || 'Request failed' };
+      if (!isNoContent) {
+        if (hasJson) {
+          try {
+            data = await response.json();
+          } catch {
+            data = null;
+          }
+        } else {
+          try {
+            data = await response.text();
+          } catch {
+            data = null;
+          }
+        }
       }
 
-      return { success: true, data };
+      if (!response.ok) {
+        const errorMessage =
+          (data && typeof data === 'object' && 'error' in data && data.error) ||
+          (typeof data === 'string' && data.trim().length > 0 && data) ||
+          `Request failed (${response.status})`;
+        return { success: false, error: errorMessage };
+      }
+
+      return { success: true, data: data ?? undefined };
     } catch (error) {
       console.error('API request failed:', error);
       return { success: false, error: 'Network error' };

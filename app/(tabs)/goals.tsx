@@ -51,9 +51,15 @@ export default function GoalsScreen() {
 
   const completedCount = goals.filter(g => g.status === 'completed').length;
   const inProgressCount = goals.filter(g => g.status === 'in-progress').length;
+  const notStartedCount = goals.filter(g => g.status === 'not-started').length;
 
   const handleToggleStatus = async (goal: Goal) => {
-    const newStatus = goal.status === 'completed' ? 'in-progress' : 'completed';
+    const newStatus =
+      goal.status === 'not-started'
+        ? 'in-progress'
+        : goal.status === 'in-progress'
+        ? 'completed'
+        : 'in-progress';
     
     // Optimistic update
     setGoals(prev => prev.map(g => 
@@ -126,8 +132,8 @@ export default function GoalsScreen() {
             </GlowCard>
             <GlowCard style={{ flex: 1 }}>
               <View className="items-center py-4">
-                <Text className="text-3xl font-bold text-foreground">{goals.length}</Text>
-                <Text className="text-muted-foreground text-sm">Total</Text>
+                <Text className="text-3xl font-bold text-foreground">{notStartedCount}</Text>
+                <Text className="text-muted-foreground text-sm">Not Started</Text>
               </View>
             </GlowCard>
           </View>
